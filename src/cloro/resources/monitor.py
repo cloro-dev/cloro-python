@@ -71,6 +71,26 @@ class MonitorResource:
             {"prompt": prompt, "country": country, "state": state, "include": include, **extra},
         )
 
+    def meta_ai(
+        self,
+        prompt: str,
+        country: str,
+        *,
+        state: Optional[str] = None,
+        include: Optional[Dict[str, bool]] = None,
+        **extra: Any,
+    ) -> Any:
+        """Monitor Meta AI. ``POST /v1/monitor/meta-ai``.
+
+        The prompt can have a maximum of 10,000 characters. Meta AI is not
+        available in CN and RU. ``state`` is a US state code and is valid only
+        with ``country="US"``. ``include`` accepts ``markdown`` and ``html``.
+        """
+        return self._run(
+            "/v1/monitor/meta-ai",
+            {"prompt": prompt, "country": country, "state": state, "include": include, **extra},
+        )
+
     # -- Google Search (query-based) ------------------------------------
 
     def google(
