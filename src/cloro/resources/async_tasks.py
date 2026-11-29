@@ -104,7 +104,10 @@ class AsyncTasksResource:
                 "webhook": webhook,
             }
         )
-        resp = self._client.request("POST", "/v1/async/task", json=body)
+        # With a key, the server does not create a second task on a retry.
+        resp = self._client.request(
+            "POST", "/v1/async/task", json=body, idempotent="idempotencyKey" in body
+        )
         return AsyncTask._from_summary(resp["task"])
 
     def create_batch(self, tasks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -116,7 +119,13 @@ class AsyncTasksResource:
         ``task`` field; failed items carry an ``error`` field.
         """
         body = [_to_request(t) for t in tasks]
-        resp = self._client.request("POST", "/v1/async/task/batch", json=body)
+        # The batch is safe to send again only if each task has a key.
+        resp = self._client.request(
+            "POST",
+            "/v1/async/task/batch",
+            json=body,
+            idempotent=bool(body) and all("idempotencyKey" in t for t in body),
+        )
         return resp.get("results", [])
 
     # -- read -----------------------------------------------------------

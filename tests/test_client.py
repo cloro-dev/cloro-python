@@ -439,3 +439,128 @@ def test_create_batch_returns_results():
     assert len(results) == 2
     assert results[0]["task"]["id"] == "t-1"
     assert results[1]["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_states_sends_country():
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(200, json=[{"code": "CA", "name": "California"}])
+
+    client = make_client(handler)
+    assert client.states() == [{"code": "CA", "name": "California"}]
+    client.states(country="GB")
+    assert seen == [
+        "https://api.cloro.dev/v1/states?country=US",
+        "https://api.cloro.dev/v1/states?country=GB",
+    ]
+
+
+# -- retries --------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def no_backoff_sleep(monkeypatch):
+    monkeypatch.setattr("cloro._client.time.sleep", lambda _s: None)
+
+
+def counting_handler(*outcomes):
+    """Return a handler that gives each outcome in turn, and a call counter.
+
+    An outcome is an exception class to raise, or a status code to return.
+    The last outcome repeats.
+    """
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        outcome = outcomes[min(calls["n"], len(outcomes) - 1)]
+        calls["n"] += 1
+        if isinstance(outcome, type):
+            raise outcome("boom", request=request)
+        return httpx.Response(outcome, json={"success": outcome == 200})
+
+    return handler, calls
+
+
+def test_monitor_does_not_retry_read_timeout():
+    handler, calls = counting_handler(httpx.ReadTimeout, 200)
+    client = make_client(handler, max_retries=2)
+    with pytest.raises(cloro.APITimeoutError):
+        client.monitor.chatgpt(prompt="x", country="US")
+    assert calls["n"] == 1
+
+
+def test_monitor_does_not_retry_after_the_request_was_sent():
+    handler, calls = counting_handler(httpx.RemoteProtocolError, 200)
+    client = make_client(handler, max_retries=2)
+    with pytest.raises(cloro.APIConnectionError):
+        client.monitor.chatgpt(prompt="x", country="US")
+    assert calls["n"] == 1
+
+
+@pytest.mark.parametrize("exc", [httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout])
+def test_monitor_retries_when_the_request_was_not_sent(exc):
+    handler, calls = counting_handler(exc, 200)
+    client = make_client(handler, max_retries=2)
+    assert client.monitor.chatgpt(prompt="x", country="US")["success"] is True
+    assert calls["n"] == 2
+
+
+@pytest.mark.parametrize("status", [502, 504])
+def test_monitor_does_not_retry_gateway_errors(status):
+    handler, calls = counting_handler(status, 200)
+    client = make_client(handler, max_retries=2)
+    with pytest.raises(cloro.InternalServerError):
+        client.monitor.chatgpt(prompt="x", country="US")
+    assert calls["n"] == 1
+
+
+@pytest.mark.parametrize("status", [500, 503])
+def test_monitor_retries_errors_that_did_not_charge(status):
+    handler, calls = counting_handler(status, 200)
+    client = make_client(handler, max_retries=2)
+    assert client.monitor.chatgpt(prompt="x", country="US")["success"] is True
+    assert calls["n"] == 2
+
+
+@pytest.mark.parametrize("outcome", [httpx.ReadTimeout, 502])
+def test_get_retries_timeouts_and_gateway_errors(outcome):
+    handler, calls = counting_handler(outcome, 200)
+    client = make_client(handler, max_retries=2)
+    client.countries()
+    assert calls["n"] == 2
+
+
+def test_async_create_retries_timeout_only_with_idempotency_key():
+    handler, calls = counting_handler(httpx.ReadTimeout)
+    client = make_client(handler, max_retries=2)
+    with pytest.raises(cloro.APITimeoutError):
+        client.async_tasks.create(task_type="CHATGPT", payload={"prompt": "x", "country": "US"})
+    assert calls["n"] == 1
+
+    handler, calls = counting_handler(httpx.ReadTimeout)
+    client = make_client(handler, max_retries=2)
+    with pytest.raises(cloro.APITimeoutError):
+        client.async_tasks.create(
+            task_type="CHATGPT", payload={"prompt": "x", "country": "US"}, idempotency_key="k-1"
+        )
+    assert calls["n"] == 3
+
+
+def test_async_batch_retries_timeout_only_when_every_task_has_a_key():
+    task = {"task_type": "CHATGPT", "payload": {"prompt": "x", "country": "US"}}
+
+    handler, calls = counting_handler(httpx.ReadTimeout)
+    client = make_client(handler, max_retries=2)
+    with pytest.raises(cloro.APITimeoutError):
+        client.async_tasks.create_batch([{**task, "idempotency_key": "k-1"}, task])
+    assert calls["n"] == 1
+
+    handler, calls = counting_handler(httpx.ReadTimeout)
+    client = make_client(handler, max_retries=2)
+    with pytest.raises(cloro.APITimeoutError):
+        client.async_tasks.create_batch(
+            [{**task, "idempotency_key": "k-1"}, {**task, "idempotencyKey": "k-2"}]
+        )
+    assert calls["n"] == 3
