@@ -95,7 +95,7 @@ class Cloro:
     """Client for the cloro API.
 
     One API for Google Search, Bing Search and every AI answer engine (ChatGPT,
-    Gemini, AI Overview, Google AI Mode, Bing AI Mode). Real-time, structured JSON.
+    Gemini, AI Overview, Google AI Mode, Bing AI Mode, Meta AI). Real-time, structured JSON.
 
     Args:
         api_key: Your cloro API key (``sk_live_...``). Falls back to the
@@ -157,8 +157,9 @@ class Cloro:
     def states(self, country: str = "US") -> Any:
         """List the states that ``country`` supports for the ``state`` field.
 
-        The ``state`` field is available on ChatGPT, Gemini and Bing AI Mode
-        requests. A country without state targeting returns an empty list.
+        The ``state`` field is available on ChatGPT, Gemini, Bing AI Mode and
+        Meta AI requests. A country without state targeting returns an empty
+        list.
         """
         return self.request("GET", "/v1/states", params={"country": country})
 

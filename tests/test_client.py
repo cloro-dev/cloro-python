@@ -168,6 +168,89 @@ def test_countries_for_bing_aimode():
     assert seen["url"] == "https://api.cloro.dev/v1/countries?model=bing_aimode"
 
 
+def test_monitor_meta_ai_request_and_response():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "success": True,
+                "result": {
+                    "text": "hi",
+                    "sources": [{"position": 1, "label": "A", "url": "https://a.example"}],
+                    "citationPills": [
+                        {"position": 1, "label": "A", "url": "https://a.example",
+                         "domain": "a.example", "citationPillId": 1}
+                    ],
+                },
+            },
+        )
+
+    client = make_client(handler)
+    res = client.monitor.meta_ai(
+        prompt="hello", country="US", state="CA", include={"markdown": True, "html": True}
+    )
+
+    assert seen["url"] == "https://api.cloro.dev/v1/monitor/meta-ai"
+    assert seen["body"] == {
+        "prompt": "hello",
+        "country": "US",
+        "state": "CA",
+        "include": {"markdown": True, "html": True},
+    }
+    assert res["result"]["citationPills"][0]["citationPillId"] == 1
+
+
+def test_monitor_meta_ai_drops_unset_state():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json={"success": True, "result": {}})
+
+    client = make_client(handler)
+    client.monitor.meta_ai(prompt="x", country="GB")
+    assert seen["body"] == {"prompt": "x", "country": "GB"}
+
+
+def test_async_create_meta_ai_task():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "success": True,
+                "task": {"id": "t-4", "taskType": "META_AI", "status": "QUEUED",
+                         "priority": 1, "createdAt": "2026-11-28T12:00:00.000Z"},
+                "credits": {"creditsToCharge": 4, "creditsCharged": None},
+            },
+        )
+
+    client = make_client(handler)
+    task = client.async_tasks.create(
+        task_type="META_AI", payload={"prompt": "x", "country": "US"}
+    )
+    assert seen["body"] == {"taskType": "META_AI", "payload": {"prompt": "x", "country": "US"}}
+    assert task.task_type == "META_AI"
+
+
+def test_countries_for_meta_ai():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["url"] = str(request.url)
+        return httpx.Response(200, json=["US", "GB"])
+
+    client = make_client(handler)
+    client.countries(model="meta_ai")
+    assert seen["url"] == "https://api.cloro.dev/v1/countries?model=meta_ai"
+
+
 def test_monitor_bing_request_and_response():
     seen = {}
 

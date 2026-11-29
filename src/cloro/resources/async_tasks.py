@@ -88,7 +88,7 @@ class AsyncTasksResource:
 
         Args:
             task_type: One of ``CHATGPT``, ``GEMINI``, ``AIMODE``, ``BING_AIMODE``,
-                ``GOOGLE``, ``GOOGLE_NEWS``, ``BING``.
+                ``GOOGLE``, ``GOOGLE_NEWS``, ``BING``, ``META_AI``.
             payload: Provider-specific body (e.g. ``{"prompt": ..., "country": ...}``,
                 or ``{"query": ..., "country": ...}`` for Google Search and Bing Search).
             priority: 1-10, higher runs first (default 1).

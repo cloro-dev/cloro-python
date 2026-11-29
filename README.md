@@ -1,9 +1,9 @@
 # cloro Python SDK
 
 The official Python SDK for [**cloro**](https://cloro.dev), the API for AI answers.
-It returns structured JSON from eight engines: ChatGPT, Google Search, Google News,
-Google AI Overview, Google AI Mode, Gemini, Bing Search and Bing AI Mode (Copilot
-Search in Bing). cloro also runs an [MCP server](https://cloro.dev/docs/integrations/mcp) that exposes
+It returns structured JSON from nine engines: ChatGPT, Google Search, Google News,
+Google AI Overview, Google AI Mode, Gemini, Bing Search, Bing AI Mode (Copilot
+Search in Bing) and Meta AI. cloro also runs an [MCP server](https://cloro.dev/docs/integrations/mcp) that exposes
 its monitor endpoints as tools for Claude, Codex, Cursor or your own agent.
 
 cloro also has an official JS SDK,
@@ -53,6 +53,7 @@ client.monitor.chatgpt(prompt="...", country="US")
 client.monitor.gemini(prompt="...", country="US")
 client.monitor.aimode(prompt="...", country="US")           # Google AI Mode
 client.monitor.bing_aimode(prompt="...", country="US")      # Bing AI Mode
+client.monitor.meta_ai(prompt="...", country="US")          # Meta AI
 
 client.monitor.google(query="best crm", country="US", pages=1)
 client.monitor.google_news(query="acme corp", country="US")
@@ -87,6 +88,33 @@ scripts take more characters when encoded, so the limit for them is lower. A
 request costs 4 credits, plus 2 credits for a sync request and 2 credits when
 you set `state`. An async task (`BING_AIMODE`) does not have the 2-credit sync
 charge. `client.countries(model="bing_aimode")` gives the supported countries.
+
+### Meta AI
+
+`meta_ai()` gets the answer from Meta AI. The result has `text`, `sources` and
+`citationPills`. Set `include` to get `markdown`, or `html` (a URL to the HTML
+of the page that Meta AI shows). Use `state` to target a US state. `state` is
+valid only with `country="US"`.
+
+```python
+res = client.monitor.meta_ai(
+    prompt="which crm do small agencies use most?",
+    country="US",
+    include={"markdown": True},
+)
+
+print(res["result"]["text"])
+for pill in res["result"]["citationPills"]:
+    print(pill["citationPillId"], pill["domain"], pill["url"])
+```
+
+The prompt can have a maximum of 10,000 characters. A request costs 4 credits,
+plus 2 credits for a sync request and 2 credits when you set `state`. An async
+task (`META_AI`) does not have the 2-credit sync charge. Meta AI is not
+available in CN and RU. `client.countries(model="meta_ai")` gives the supported
+countries. Meta AI answers without a login, and it gives no answer to some
+product prompts (for example "best X"). Those requests fail, and a retry does
+not help.
 
 ### Bing Search
 
@@ -165,7 +193,7 @@ client.async_tasks.status()   # queued / processing counts, concurrency usage
 ```
 
 Valid `task_type` values: `CHATGPT`, `GEMINI`, `AIMODE`, `BING_AIMODE`,
-`GOOGLE`, `GOOGLE_NEWS`, `BING`.
+`GOOGLE`, `GOOGLE_NEWS`, `BING`, `META_AI`.
 
 ## Configuration
 
@@ -221,7 +249,8 @@ client.countries()             # supported countries
 client.countries(model="chatgpt")
 client.countries(model="bing_aimode")
 client.countries(model="bing")
-client.states()                # US states for the `state` field (ChatGPT, Gemini, Bing AI Mode)
+client.countries(model="meta_ai")
+client.states()                # US states for the `state` field (ChatGPT, Gemini, Bing AI Mode, Meta AI)
 client.states(country="US")    # the same, with the country given
 ```
 
