@@ -40,7 +40,7 @@ for source in res["result"]["sources"]:
 ```
 
 The API key is read from the `CLORO_API_KEY` environment variable when you don't
-pass `api_key=`. Get a key (and 500 free credits) at
+pass `api_key=`. Get a key (and up to 3,000 free credits a month) at
 [dashboard.cloro.dev](https://dashboard.cloro.dev/).
 
 ## Engines
