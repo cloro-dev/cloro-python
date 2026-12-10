@@ -1,15 +1,15 @@
 # cloro Python SDK
 
-The official Python SDK for [**cloro**](https://cloro.dev), the API for AI answers.
+The official Python SDK for [**cloro**](https://cloro.com), the API for AI answers.
 It returns structured JSON from nine engines: ChatGPT, Google Search, Google News,
 Google AI Overview, Google AI Mode, Gemini, Bing Search, Bing AI Mode (Copilot
-Search in Bing) and Meta AI. cloro also runs an [MCP server](https://cloro.dev/docs/integrations/mcp) that exposes
+Search in Bing) and Meta AI. cloro also runs an [MCP server](https://cloro.com/docs/integrations/mcp) that exposes
 its monitor endpoints as tools for Claude, Codex, Cursor or your own agent.
 
 cloro also has an official JS SDK,
 [`@cloro-dev/cloro`](https://www.npmjs.com/package/@cloro-dev/cloro).
 
-Use the SDK, or [just `curl` it](https://cloro.dev/docs): same clean response
+Use the SDK, or [just `curl` it](https://cloro.com/docs): same clean response
 either way. The SDK adds typed methods, sensible retries, and a polling helper
 for the async task queue so you don't hand-roll it.
 
@@ -41,7 +41,7 @@ for source in res["result"]["sources"]:
 
 The API key is read from the `CLORO_API_KEY` environment variable when you don't
 pass `api_key=`. Get a key (and up to 3,000 free credits a month) at
-[dashboard.cloro.dev](https://dashboard.cloro.dev/).
+[dashboard.cloro.com](https://dashboard.cloro.com/).
 
 ## Engines
 
@@ -256,11 +256,11 @@ client.states(country="US")    # the same, with the country given
 
 ## Links
 
-- [cloro.dev](https://cloro.dev): the hosted SERP + AI answer-engine API
-- [SERP API](https://cloro.dev/serp-api/): the Google Search endpoint this SDK wraps
-- [Python guide](https://cloro.dev/integrations/python/): quickstart, recipes, and production patterns
-- [Docs](https://cloro.dev/docs) and [API reference (OpenAPI)](https://cloro.dev/docs/api-reference/openapi.json)
-- [Pricing](https://cloro.dev/pricing/) · [Dashboard](https://dashboard.cloro.dev/)
+- [cloro.com](https://cloro.com): the hosted SERP + AI answer-engine API
+- [SERP API](https://cloro.com/serp-api/): the Google Search endpoint this SDK wraps
+- [Python guide](https://cloro.com/integrations/python/): quickstart, recipes, and production patterns
+- [Docs](https://cloro.com/docs) and [API reference (OpenAPI)](https://cloro.com/docs/api-reference/openapi.json)
+- [Pricing](https://cloro.com/pricing/) · [Dashboard](https://dashboard.cloro.com/)
 - TypeScript SDK: [cloro-node](https://github.com/cloro-dev/cloro-node)
 
 ## License

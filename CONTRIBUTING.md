@@ -15,10 +15,10 @@ tests/                  # httpx.MockTransport-based unit tests (no network)
 ## Source of truth
 
 The cloro OpenAPI 3.1 spec at
-<https://cloro.dev/docs/api-reference/openapi.json> is the contract. This repo
+<https://cloro.com/docs/api-reference/openapi.json> is the contract. This repo
 keeps no copy. When the API changes, read the spec at that URL and make the
 resource methods and types agree with it. The
-[changelog](https://cloro.dev/docs/changelog) lists the API changes.
+[changelog](https://cloro.com/docs/changelog) lists the API changes.
 
 The resource/type layer is intentionally thin and could be generated from the
 spec (Stainless / Speakeasy / Fern) if the surface grows. The one piece to keep
