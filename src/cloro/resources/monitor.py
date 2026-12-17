@@ -102,10 +102,23 @@ class MonitorResource:
         uule: Optional[str] = None,
         device: Optional[str] = None,
         pages: Optional[int] = None,
+        infinite_scroll: Optional[bool] = None,
         include: Optional[Dict[str, bool]] = None,
         **extra: Any,
     ) -> Any:
-        """Monitor Google Search (SERP). ``POST /v1/monitor/google``."""
+        """Monitor Google Search (SERP). ``POST /v1/monitor/google``.
+
+        ``pages`` is the number of results pages to get. Without
+        ``infinite_scroll``, it is 1 to 3 on every device: Google asks for
+        sign-in on page 4 and later, so a request past result 30 returns a 400.
+
+        ``infinite_scroll=True`` is for phones only (``device`` ``"mobile"``,
+        ``"ios"`` or ``"android"``; ``"desktop"`` returns a 400). With it,
+        ``pages`` is 1 to 10. The API loads pages 2 to ``pages`` below page 1
+        and returns them as one page: every result has ``page`` 1, and
+        ``position`` counts on from 1. It costs the same as the same number of
+        ``pages``. The SDK sends ``infiniteScroll`` only when you set it.
+        """
         return self._run(
             "/v1/monitor/google",
             {
@@ -115,6 +128,7 @@ class MonitorResource:
                 "uule": uule,
                 "device": device,
                 "pages": pages,
+                "infiniteScroll": infinite_scroll,
                 "include": include,
                 **extra,
             },
