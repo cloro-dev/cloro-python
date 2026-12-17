@@ -67,6 +67,30 @@ def test_monitor_google_uses_query():
     assert seen["url"].endswith("/v1/monitor/google")
 
 
+def test_monitor_google_sends_infinite_scroll_only_when_set():
+    bodies = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"success": True, "result": {}})
+
+    client = make_client(handler)
+    client.monitor.google(query="best crm", country="US")
+    client.monitor.google(
+        query="best crm", country="US", device="mobile", pages=10, infinite_scroll=True
+    )
+    assert bodies == [
+        {"query": "best crm", "country": "US"},
+        {
+            "query": "best crm",
+            "country": "US",
+            "device": "mobile",
+            "pages": 10,
+            "infiniteScroll": True,
+        },
+    ]
+
+
 def test_monitor_bing_sends_pages_and_first_only_when_set():
     bodies = []
 

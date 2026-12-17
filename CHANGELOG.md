@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0]
+
+### Added
+
+- `client.monitor.google()` accepts `infinite_scroll`. The SDK sends it as
+  `infiniteScroll`, and only when you set it. It is for phones only (`device`
+  `"mobile"`, `"ios"` or `"android"`). With it, `pages` is 1 to 10, and the
+  result is one page: every result has `page` 1, and `position` counts on
+  from 1.
+
+### Changed
+
+- The `google()` docstring says that `pages` is 1 to 3 without
+  `infinite_scroll`. A request past result 30 returns a 400.
+
 ## [0.7.2]
 
 ### Changed
